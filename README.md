@@ -1,83 +1,82 @@
 # Smart Expense Tracker Web App
 
-A responsive personal-finance application for recording income and expenses, organizing transactions by category, setting monthly category budgets, and reviewing monthly reports.
+<p>
+  <a href="https://github.com/vinodkuwar/smart-expense-tracker"><img src="https://img.shields.io/badge/GitHub-Repository-181717?logo=github" alt="GitHub repository"></a>
+  <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React 19">
+  <img src="https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white" alt="Vite 8">
+  <img src="https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white" alt="TypeScript 7">
+  <img src="https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white" alt="Express 5">
+  <img src="https://img.shields.io/badge/Database-Neon_PostgreSQL-00E599?logo=postgresql&logoColor=white" alt="Neon PostgreSQL">
+  <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License">
+</p>
 
-## Main objectives
+Smart Expense Tracker is a full-stack web application developed to simplify personal financial management. It enables users to track income and expenses, manage transactions and budgets, organize spending categories, and monitor their financial activity through a centralized dashboard and reports.
 
-- Provide a simple, responsive way to track income and expenses.
-- Keep each user's transactions, categories, and budgets private to that account.
-- Make monthly cash flow and budget usage easy to review.
-- Keep local setup and database configuration explicit and safe.
+The application combines a React-based frontend, Node.js and Express backend, and Neon PostgreSQL database to provide a structured approach to personal expense management.
 
-## Features
+**Repository:** [github.com/vinodkuwar/smart-expense-tracker](https://github.com/vinodkuwar/smart-expense-tracker)
 
-- Email registration and login with bcrypt password hashing and JWT authentication.
-- Transaction create, list, edit, and delete with positive amounts and separate `INCOME` / `EXPENSE` types.
-- Per-user default categories and custom category creation.
-- Transaction search, type filtering, and date-range filtering.
-- Monthly category budgets with usage, remaining amount, and an 80% warning threshold.
-- Monthly income, expenses, balance (`income - expenses`), category expenses, and daily cash-flow reports.
-- CSV import with row validation, partial success reporting, optional category/currency, and keyword-based category suggestions.
-- Responsive dashboard with charts, recent transactions, and clear empty/error states.
-- API hardening with Helmet, CORS allow-listing, authentication rate limiting, Zod validation, and parameterized SQL.
+## Dashboard preview
 
-### Current limitations
+No privacy-safe dashboard screenshot is currently stored in the workspace, so no image is embedded. To add one later, place an approved, sanitized capture at `docs/screenshots/expense-tracker-dashboard.png`.
 
-- The dashboard and reports summarize the current UTC month; the UI does not expose historical month selection.
-- Currency codes can be stored, but values are **not converted**; totals across different currencies are not comparable.
-- Categories can be listed and created, but not edited or deleted in the UI.
-- Budgets can be created or updated for the current month; budget deletion and historical budget selection are not exposed in the UI.
-- Recurring rules exist in the database schema only; there is no recurring API or worker.
-- Receipt OCR returns `501 Not Implemented`; it is not an OCR integration.
-- There are no frontend automated test cases yet. The backend suite currently covers health and an unauthenticated protected-route check.
-- Runtime database access uses `@neondatabase/serverless`, not Prisma Client. Prisma schema/migration files are retained, but Prisma generation/migrations are blocked by a Windows engine-file issue in this environment.
+## Key features
+
+- **Authentication:** Register and sign in with bcrypt-hashed passwords and JWT-protected API routes.
+- **Transaction management:** Create, view, edit, and delete income and expense entries. Amounts are positive; transaction type determines how they contribute to totals.
+- **Categories:** New accounts receive default categories and can create additional categories.
+- **Search and filters:** Search transaction descriptions and filter by type and date range.
+- **Budgets:** Set or update a current-month budget per category and review usage, remaining amount, and an 80% warning.
+- **Dashboard and reports:** View current-month income, expenses, balance, category expense breakdown, and daily cash flow.
+- **CSV import:** Validate and import transaction rows, report rejected rows, and suggest categories from supported keywords.
+- **Account data separation:** Protected database operations scope user-owned records to the authenticated account.
 
 ## Technology stack
 
-- Frontend: React, TypeScript, Vite, Tailwind CSS, Recharts, Lucide.
-- Backend: Node.js, Express, TypeScript, Zod, bcryptjs, JSON Web Tokens.
-- Database: PostgreSQL, normally hosted by Neon; SQL access through `@neondatabase/serverless`.
-- ORM artifacts: Prisma schema and initial migration retained for reference; not used by the running API.
-- Optional local database: PostgreSQL 16 via Docker Compose.
+| Area | Technologies |
+| --- | --- |
+| Frontend | React, TypeScript, Vite, Tailwind CSS, Recharts, Lucide |
+| Backend | Node.js, Express, TypeScript |
+| Authentication and validation | JWT, bcryptjs, Zod |
+| Database | PostgreSQL on Neon, accessed with `@neondatabase/serverless` |
+| Schema artifacts | Prisma schema and initial SQL migration (not the runtime database client) |
 
-## Project folder structure
+## Architecture and project structure
+
+```text
+Browser
+  React + Vite
+    └── VITE_API_URL + Bearer JWT
+          └── Express API
+                ├── Helmet, CORS, authentication rate limiting, Zod validation
+                └── @neondatabase/serverless
+                      └── Neon PostgreSQL
+```
 
 ```text
 apps/
   api/
-    prisma/                 Prisma schema, SQL migration, and seed placeholder
-    src/                    Express API, migration runner, API tests
+    prisma/                 Prisma schema and retained initial SQL migration
+    src/                    Express routes, migration runner, API tests
   web/
     src/                    React application and styles
 packages/
   ui/                       Shared UI package scaffold
 docs/                       Project, setup, and testing notes
-.env.example                Safe root environment template
+.env.example                Safe root template
 docker-compose.yml          Optional local PostgreSQL service
-package.json                npm workspace and root scripts
 ```
 
-## Application architecture
+## Installation and setup
 
-```text
-Browser (React/Vite)
-  ├─ VITE_API_URL (public API origin)
-  └─ Bearer JWT ──> Express API
-                       ├─ Helmet, CORS, auth rate limit, Zod validation
-                       └─ @neondatabase/serverless ──> PostgreSQL / Neon
-```
+### Prerequisites
 
-The API owns authentication and database access. Password hashes are stored in the `User` table; the API does not return them. Protected routes derive the account ID from the verified JWT and scope user-owned records to it. Do not put database credentials, JWT secrets, or other private values in frontend `VITE_*` variables: Vite embeds those values in browser assets.
-
-## Prerequisites
-
-- Node.js 22.12 or newer and npm. The current workspace has also been run with Node.js 26.
+- Node.js 22.12 or newer and npm.
 - A Neon PostgreSQL database, or optionally Docker with PostgreSQL 16.
-- Git for source control.
 
-## Installation and environment variable setup
+### Install dependencies and create local environment files
 
-From the repository root in PowerShell:
+Run these commands from the repository root in PowerShell:
 
 ```powershell
 npm install
@@ -85,20 +84,35 @@ Copy-Item apps/api/.env.example apps/api/.env
 Copy-Item apps/web/.env.example apps/web/.env
 ```
 
-Edit `apps/api/.env` locally:
+Set the following values in `apps/api/.env`:
 
-- `DATABASE_URL`: paste the connection string from your Neon dashboard. Keep it in this ignored file; never commit or share it.
-- `JWT_SECRET`: set a unique, random value of at least 32 characters. Production startup rejects a missing/short secret.
-- `PORT`: API port (default `4000`).
-- `WEB_ORIGIN`: exact browser origin allowed by CORS (local default `http://localhost:5173`).
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | Neon PostgreSQL connection string for the API |
+| `JWT_SECRET` | Unique random signing secret; use at least 32 characters |
+| `PORT` | API port; defaults to `4000` |
+| `WEB_ORIGIN` | Exact frontend origin allowed by CORS; local default is `http://localhost:5173` |
 
-Edit `apps/web/.env` if the API is not at `http://localhost:4000`. `VITE_API_URL` is a public origin, not a place for credentials.
+Set `VITE_API_URL` in `apps/web/.env` to the public API origin, normally `http://localhost:4000`. This variable is included in browser assets; **never put credentials or secrets in a `VITE_*` variable**.
 
-The root `.env.example` contains placeholders only. It is also a template for the optional Compose password; replace the placeholder before using Compose. Real `.env` files remain local and are ignored by Git.
+The checked-in environment examples contain placeholders only. Keep real environment files local; they are excluded by `.gitignore`.
 
-## Neon PostgreSQL configuration and migrations
+The local values should follow this shape (replace every placeholder locally):
 
-The API uses `DATABASE_URL` from `apps/api/.env` and executes parameterized SQL through `@neondatabase/serverless`. The running application does not instantiate Prisma Client.
+```dotenv
+# apps/api/.env
+DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?sslmode=require"
+JWT_SECRET="replace-with-a-random-secret-at-least-32-characters"
+PORT=4000
+WEB_ORIGIN="http://localhost:5173"
+
+# apps/web/.env
+VITE_API_URL="http://localhost:4000"
+```
+
+## Neon PostgreSQL setup
+
+The running API reads `DATABASE_URL` and sends parameterized SQL through `@neondatabase/serverless`. It does not use Prisma Client at runtime.
 
 Apply the initial SQL schema with:
 
@@ -106,54 +120,65 @@ Apply the initial SQL schema with:
 npm run db:migrate
 ```
 
-The custom migration runner applies the retained initial SQL migration transactionally. It skips if `public."User"` already exists; it does not repair a partially created schema. Confirm the target database and schema before running it against a database containing existing data.
+The custom migration runner applies the retained SQL migration transactionally. It skips if `public."User"` already exists; it does not repair a partially applied schema. Check the target database before running it where existing data matters.
 
-The Prisma schema and migration are preserved under `apps/api/prisma/`. Prisma Client generation and Prisma-managed migrations are not part of the working runtime path; generation has previously failed on this Windows environment because a required engine file could not be created. `prisma:seed` is currently a placeholder, not a database seeder. Do not treat either as a completed setup path.
+The Prisma schema and migration are preserved in `apps/api/prisma/`. Prisma Client generation has previously been blocked in this Windows environment by a missing engine file. Prisma commands are therefore not the working database setup path. The current `prisma:seed` script is a placeholder and does not insert seed data.
 
-### Optional local PostgreSQL
+### Optional local PostgreSQL with Docker
 
-1. Copy `.env.example` to `.env` at the repository root.
-2. Replace `POSTGRES_PASSWORD` with a strong local-only value.
-3. Run `docker compose up -d`.
-4. Set `DATABASE_URL` in `apps/api/.env` to the local database URL using that same password, then run `npm run db:migrate`.
+1. Copy the root template: `Copy-Item .env.example .env`.
+2. Replace `POSTGRES_PASSWORD` in the local `.env` with a strong local-only value.
+3. Start the database: `docker compose up -d`.
+4. Set the API's `DATABASE_URL` to that local database and run `npm run db:migrate`.
 
-Compose binds PostgreSQL to loopback (`127.0.0.1`) only. Docker is optional; do not install it just to use Neon.
+Compose binds PostgreSQL to loopback only. Docker is optional when using Neon.
 
-## How to run the frontend and backend
+## Run the application
 
-From the repository root:
+Start both development servers from the repository root:
 
 ```powershell
 npm run dev
 ```
 
-- Frontend: [http://localhost:5173](http://localhost:5173)
-- Backend: [http://localhost:4000](http://localhost:4000)
-- Database health: [http://localhost:4000/api/health](http://localhost:4000/api/health)
+Or start them separately:
 
-The health endpoint runs `SELECT 1` and reports database connectivity without returning connection details.
+```powershell
+npm run dev -w apps/api
+npm run dev -w apps/web
+```
 
-## Register, log in, and track transactions
+| Service | Local URL |
+| --- | --- |
+| Frontend | [http://localhost:5173](http://localhost:5173) |
+| Backend API | [http://localhost:4000](http://localhost:4000) |
+| API/database health | [http://localhost:4000/api/health](http://localhost:4000/api/health) |
 
-1. Open the frontend and choose **New here? Create account**.
-2. Register with your name, email, and a password of at least 8 characters.
-3. After sign-in, choose **Add transaction**.
-4. Enter a description, positive amount, date, `INCOME` or `EXPENSE`, currency, and one of your categories.
-5. To edit or delete a transaction, open **Transactions** and use its row actions.
+The health endpoint performs a database check and reports status without returning connection details.
 
-The stored amount remains positive. Transaction type determines whether it contributes to income or expenses; balance is income minus expenses.
+## API overview
 
-## How to manage budgets and view reports
+All routes below `/api` other than health and authentication require a valid Bearer JWT.
 
-- **Categories** lists default categories and lets you add more.
-- **Budgets** creates or updates the current month's limit for a category. Usage and remaining amounts are calculated from that month's expenses. The warning becomes active at 80% of the limit.
-- **Reports** and the dashboard show monthly income, expenses, balance, category expense breakdown, and daily cash flow. Current reports are not currency-converted.
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/health` | API and database health |
+| `POST` | `/api/auth/register` | Register an account |
+| `POST` | `/api/auth/login` | Authenticate and receive a JWT |
+| `GET` | `/api/auth/me` | Return the authenticated user's profile |
+| `GET`, `POST` | `/api/transactions` | List/filter and create transactions |
+| `PUT`, `DELETE` | `/api/transactions/:id` | Update or delete an owned transaction |
+| `POST` | `/api/transactions/import` | Validate and import CSV transaction rows |
+| `GET`, `POST` | `/api/categories` | List account categories and create a category |
+| `GET`, `POST` | `/api/budgets` | Read or create/update a monthly category budget |
+| `GET` | `/api/reports` | Current-month income, expenses, balance, category totals, cash flow, and budget status |
+| `POST` | `/api/receipt/ocr` | Returns `501`; documented stub, not an OCR integration |
 
-## CSV transaction import
+Report and budget endpoints accept optional `month` and `year` query parameters. The current UI displays the current UTC month.
 
-Required headers are `description,amount,date,type`. Optional headers are `currency,category`. Header matching is case-insensitive. Use ISO dates (`YYYY-MM-DD`), positive numeric amounts, and `INCOME` or `EXPENSE`.
+## CSV import format
 
-Example (fictional data):
+Required headers: `description,amount,date,type`. Optional headers: `currency,category`. Header matching is case-insensitive. Use ISO dates (`YYYY-MM-DD`), positive amounts, and `INCOME` or `EXPENSE`.
 
 ```csv
 description,amount,date,type,currency,category
@@ -161,51 +186,42 @@ Market groceries,24.50,2026-01-15,EXPENSE,USD,Groceries
 Monthly pay,2500,2026-01-31,INCOME,USD,Salary
 ```
 
-Unknown/missing categories are suggested from keywords including Uber/Ola, Swiggy/Zomato, Amazon/Flipkart, and Rent; unmatched descriptions fall back to `Other` when available. Invalid rows are reported while valid rows can still be imported. The API accepts CSV text up to 100 KB; the importer is not an all-or-nothing batch transaction.
+The importer reports invalid rows while accepting valid rows. Category suggestions recognize Uber/Ola, Swiggy/Zomato, Amazon/Flipkart, and Rent; unmatched descriptions fall back to `Other` when available. CSV text is limited to 100 KB, and import is not an all-or-nothing batch.
 
-## Available npm scripts
+## Testing and verification
 
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` | Run API and web development servers together |
-| `npm run build` | Type-check API and frontend, then build frontend assets |
-| `npm test` | Run backend Vitest tests |
-| `npm run db:migrate` | Apply the initial SQL migration through Neon serverless |
-| `npm run prisma:generate` | Prisma Client generation; currently blocked on this Windows setup |
-| `npm run prisma:migrate` | Prisma migration command; not used by the running application |
-| `npm run prisma:seed` | Placeholder only; does not seed the database |
+Run backend tests:
 
-Workspace commands include `npm run dev -w apps/api`, `npm run build -w apps/api`, `npm run test -w apps/api`, `npm run dev -w apps/web`, `npm run build -w apps/web`, and `npm run test -w apps/web`.
+```powershell
+npm test
+```
 
-## Testing instructions
+The automated API suite currently covers database health and rejection of an unauthenticated protected request. No frontend automated test files are present.
 
-Run API tests with `npm test`. The current suite checks the health response and rejection of an unauthenticated protected route. No frontend test files are currently present; browser verification is manual.
+During local verification, registration/login/logout and incorrect-password handling were exercised in the browser. API checks covered transaction CRUD, category creation, budgets and warning calculations, reports, CSV row validation, protected-route behavior, and account data isolation using disposable accounts that were removed afterward. Database health reported connected.
 
-For manual checks and current environment notes, see [docs/TESTING.md](./docs/TESTING.md).
+TypeScript checks passed for both apps. The frontend production bundle built when its output was directed outside the protected workspace. The default `npm run build` still encounters a Windows `ENOENT` creating `apps/web/dist/assets` in this `Documents` workspace; do not treat an alternate output directory as proof that the default path works.
 
-## Security considerations
+## Known limitations and future improvements
 
-- Keep `apps/api/.env` and any other real environment files local; Git ignores `.env`, `.env.*`, and local transaction data.
-- The examples contain placeholders only. Rotate any credential if it is ever committed or shared.
-- Production must use a unique JWT secret of at least 32 characters, HTTPS, and a correctly restricted `WEB_ORIGIN`.
-- JWTs are currently stored in browser `localStorage`; protect against XSS and consider HttpOnly secure cookies before a production deployment.
-- SQL values are parameterized. Do not interpolate user-supplied values into raw SQL strings.
-- Screenshots or CSV exports may contain names and financial data; do not add them to a public repository unless sanitized and approved.
+- Reports summarize the current UTC month; historical month selection is not exposed in the UI.
+- Currency codes can be stored, but no exchange-rate conversion is performed. Totals across currencies are not comparable.
+- Categories can be listed and created but not edited or deleted through the UI.
+- Budgets can be created or updated for the current month; budget deletion is not exposed.
+- Recurring rules exist in the database schema only; no recurring API or worker is implemented.
+- Receipt OCR is a `501` stub.
+- JWTs are stored in browser `localStorage`; consider secure HttpOnly cookies and appropriate CSRF protection before production deployment.
+- Prisma engine generation remains blocked in this Windows environment; the API currently uses direct parameterized Neon SQL.
+- Frontend automated tests and end-to-end CI coverage are future work.
 
-## Future improvements
+Potential next steps include adding frontend tests, implementing recurring transactions, choosing a supported currency-conversion source, and improving migration detection for partially created schemas.
 
-- Add frontend unit and end-to-end tests.
-- Move browser authentication to secure HttpOnly cookies.
-- Implement recurring transaction APIs and a safe worker.
-- Add currency conversion with an explicitly maintained rate source.
-- Integrate a real receipt OCR provider or keep the current endpoint clearly disabled.
-- Replace Prisma's blocked engine workflow or formalize the direct SQL migration system.
-- Improve migration detection so partial schemas are handled safely.
+## Author and repository
 
-## License information
+- **Author:** [vinodkuwar](https://github.com/vinodkuwar)
+- **Repository:** [github.com/vinodkuwar/smart-expense-tracker](https://github.com/vinodkuwar/smart-expense-tracker)
+- **License:** [MIT](LICENSE)
 
-This project is distributed under the MIT License. MIT permits use, copying, modification, distribution, sublicensing, and sale, provided the copyright and license notices are retained. See [LICENSE](./LICENSE).
+## Acknowledgements
 
-## Windows filesystem note
-
-This workspace previously encountered Windows `ENOENT` errors when Vite wrote under `apps/web/node_modules` and `apps/web/dist`. The Vite dependency cache uses `%LOCALAPPDATA%\SmartExpenseTracker\vite-cache` on Windows and falls back to the standard workspace cache on other operating systems. In the current protected `Documents` workspace, the development app can run, but a production build may still fail when Windows blocks creation of `apps/web/dist/assets`. Avoid random Vite version changes; use a trusted workspace path or adjust the applicable Windows security policy only if appropriate. A successful build directed to a temporary directory does not mean the default output path works here.
+I sincerely thank Umesh Yadav Sir and the entire IIP Team for their valuable guidance, encouragement, and support throughout this learning and development journey. This project has provided an opportunity to apply technical knowledge and gain practical experience in web application development.
