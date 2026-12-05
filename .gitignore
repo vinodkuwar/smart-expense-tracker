@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+
+# Environment files. Keep only the safe templates in Git.
+.env
+.env.*
+!.env.example
+
+# Generated output and caches
+dist/
+build/
+coverage/
+.vite/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Local transaction data
+/transactions.csv
+
+# Neon local configuration
+.neon
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editors and temporary files
+.idea/
+.vscode/
+*.code-workspace
+*.swp
+*.swo
+*.tmp
+*.temp

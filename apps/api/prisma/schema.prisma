@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+enum RecurrenceFrequency {
+  DAILY
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  categories  Category[]
+  transactions Transaction[]
+  budgets     Budget[]
+  recurring   RecurringRule[]
+}
+
+model Category {
+  id     String  @id @default(cuid())
+  name   String
+  color  String  @default("#6366f1")
+  userId String
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  transactions Transaction[]
+  budgets      Budget[]
+  recurring    RecurringRule[]
+
+  @@unique([userId, name])
+}
+
+model Transaction {
+  id          String          @id @default(cuid())
+  description String
+  amount      Decimal         @db.Decimal(12, 2)
+  date        DateTime
+  type        TransactionType
+  currency    String          @default("USD")
+  categoryId  String
+  category    Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  userId      String
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  recurringKey  String? @unique
+
+  @@index([userId, date])
+  @@index([categoryId])
+}
+
+model Budget {
+  id       String   @id @default(cuid())
+  amount   Decimal  @db.Decimal(12, 2)
+  month    Int
+  year     Int
+  categoryId String
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, categoryId, month, year])
+}
+
+model RecurringRule {
+  id          String              @id @default(cuid())
+  description String
+  amount      Decimal             @db.Decimal(12, 2)
+  type        TransactionType
+  currency    String              @default("USD")
+  categoryId  String
+  category    Category            @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  frequency   RecurrenceFrequency
+  nextRunDate DateTime
+  active      Boolean             @default(true)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  @@index([active, nextRunDate])
+}
