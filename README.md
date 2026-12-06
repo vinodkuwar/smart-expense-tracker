@@ -16,9 +16,45 @@ The application combines a React-based frontend, Node.js and Express backend, an
 
 **Repository:** [github.com/vinodkuwar/smart-expense-tracker](https://github.com/vinodkuwar/smart-expense-tracker)
 
-## Dashboard preview
+## Project Screenshots
 
-No privacy-safe dashboard screenshot is currently stored in the workspace, so no image is embedded. To add one later, place an approved, sanitized capture at `docs/screenshots/expense-tracker-dashboard.png`.
+The following screenshots show the application's dashboard, transaction workflows, categories, budgets, and reports.
+
+### Dashboard
+
+![Smart Expense Tracker dashboard](docs/screenshots/dashboard.png)
+
+*Financial summary, cash flow, and expense breakdown.*
+
+### Add transaction
+
+![Add transaction form](docs/screenshots/add-transaction.png)
+
+*Transaction form with description, amount, date, type, currency, and category fields.*
+
+### Transactions
+
+![Transaction management page](docs/screenshots/transactions.png)
+
+*Searchable transaction list with type and date filters.*
+
+### Categories
+
+![Category management page](docs/screenshots/categories.png)
+
+*Create and review spending categories.*
+
+### Budgets
+
+![Monthly budgets page](docs/screenshots/budgets.png)
+
+*Set category budgets and review current usage.*
+
+### Reports
+
+![Financial reports page](docs/screenshots/reports.png)
+
+*Income-versus-expenses and category expense charts.*
 
 ## Key features
 
